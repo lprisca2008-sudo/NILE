@@ -3,8 +3,8 @@
  "short_name": "NILE",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#0b243e",
- "theme_color": "#0b243e",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
  "icons": [
   {
    "src": "icone-192.png",

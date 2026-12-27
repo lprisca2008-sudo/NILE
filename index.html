@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" href="icone-192.png">
-<meta name="theme-color" content="#14405f">
+<meta name="theme-color" content="#ffffff">
 <meta name="claude:search" content="Un planificateur personnel : accueil avec photo en fond, objectifs du jour, de la semaine, du mois et de l’année, habitudes, projets avec étapes et certifications. Menu en bas, fond blanc, bleu et vert doux.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;700;800&display=swap">
 <style>
@@ -105,6 +105,9 @@ body[data-page=certif] #form:has(#champ) .btn:not(#micro){display:block}
 :root[data-mode=sombre][data-fond=photo] body{background:linear-gradient(#17121dd9,#17121dd9),var(--img) center/cover fixed}
 #annuler{position:fixed;left:16px;right:16px;max-width:488px;margin:auto;bottom:calc(178px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;justify-content:space-between;align-items:center;background:#342741;color:#fff;border-radius:14px;padding:10px 16px;box-shadow:0 8px 20px #0004}
 #annuler button{border:0;border-radius:10px;padding:8px 14px;background:#C1E8FF;color:#342741;font-weight:800}
+nav{left:0;right:0;bottom:0;border-radius:16px 16px 0 0;height:calc(54px + env(safe-area-inset-bottom,0px));filter:none;background:linear-gradient(#0000 53px,#342741 53px)}
+#bille{left:0;right:0;bottom:calc(33px + env(safe-area-inset-bottom,0px))}
+#form{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 #connexion{position:fixed;inset:0;z-index:15;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:24px}
 #connexion>*{width:100%;max-width:360px;margin-left:auto;margin-right:auto}
 #connexion input{font:inherit;padding:12px;border:2px solid var(--ligne);border-radius:14px}
@@ -610,6 +613,7 @@ const info=(z,t)=>{$("note-r")&&$("note-r").remove();z.append(el("p",{id:"note-r
 const lien=(t,f)=>el("button",{type:"button",className:"rang",textContent:t,onclick:f});
 function profilPage(z){
   z.append(lien("Mes informations",()=>location.hash="infos"),lien("Mon statut",()=>location.hash="statut"),lien("Mes bilans",()=>location.hash="bilan"),lien("Paramètres",()=>location.hash="reglages"));
+  if(invite)z.append(boutonInstaller());
 }
 function infosPage(z){
   const mail=document.body.dataset.mail||"";
@@ -652,18 +656,23 @@ async function demarrer(){
   apparence();
   if(code||!stockage)verrouiller();else $("verrou").hidden=true;
   afficher();
-  await attendre(1600);
-  if(!lire(VU)&&!code){ecran(logo(),el("h1",{textContent:"NILE",style:"letter-spacing:.3em"}),el("p",{textContent:"Planifie · Organise · Progresse"}));}
+  const neuf=!lire(VU+"-guide")&&!code;
+  if(neuf){const sp=$("splash");sp.querySelector(".tourne")?.remove();sp.append(el("h1",{textContent:"NILE",style:"letter-spacing:.3em;animation:up .6s 1s both"}),el("p",{textContent:"Planifie · Organise · Progresse",style:"animation:up .6s 1.4s both"}))}
+  await attendre(neuf?2800:1400);
+  if(neuf){bienvenue_prete=bienvenue()}
   $("splash").classList.add("sort");setTimeout(()=>$("splash").hidden=true,450);
-  if(!lire(VU)&&!code){await attendre(1500);await bienvenue();await quiEsTu();$("accueil-neuf").hidden=true;ecrire(VU,"1")}
+  if(neuf){await bienvenue_prete;await quiEsTu();await presenter();$("accueil-neuf").hidden=true;ecrire(VU,"1");ecrire(VU+"-guide","1")}
   try{await synchroniser()}catch(e){}
   if($("connexion")&&!$("connexion").hidden)return;
   for(let i=0;doc&&!pret&&!d.prenom&&i<20;i++)await attendre(200);
-  if(!lire(VU+"-guide")&&!code){await presenter();ecrire(VU+"-guide","1")}
   if(!d.prenom)await profil();
   $("accueil-neuf").hidden=true;afficher();
   if(!code&&stockage)verrouiller();
 }
+let bienvenue_prete,invite=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();invite=e;const z=$("accueil-neuf");if(!z.hidden&&z.querySelector(".bas")&&!$("installer"))z.append(boutonInstaller())});
+function boutonInstaller(){return el("button",{type:"button",id:"installer",className:"btn o",textContent:"Installer l’application",onclick:async e=>{if(!invite)return;invite.prompt();await invite.userChoice;invite=null;e.target.remove()}})}
+
 TITRES.infos="Mes informations";TITRES.reglages="Paramètres";
 document.querySelector("main").append($("form"));
 $("form").querySelector(".btn:not(#micro)").textContent="✓";
